@@ -4,6 +4,12 @@ import { loadConfig } from '../config/load.js';
 import { generateCommit } from '../ai/generate.js';
 import { chooseMessage } from '../ui/select.js';
 
+function maskSecret(v?: string): string | undefined {
+  if (!v) return v;
+  if (v.length <= 8) return '***';
+  return `${v.slice(0, 4)}***${v.slice(-4)}`;
+}
+
 export async function runCli() {
   const program = new Command();
   program
@@ -28,7 +34,17 @@ export async function runCli() {
     .option('--show', 'show merged config')
     .action((opts) => {
       if (opts.show) {
-        console.log(JSON.stringify(loadConfig(), null, 2));
+        const cfg = loadConfig();
+        console.log(
+          JSON.stringify(
+            {
+              ...cfg,
+              openaiApiKey: maskSecret(cfg.openaiApiKey),
+            },
+            null,
+            2,
+          ),
+        );
       } else {
         console.log('use --show for now');
       }
